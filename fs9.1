@@ -1,0 +1,119 @@
+# ===========================
+# Folder Structure (for reference)
+# ===========================
+# react-docker-demo/
+# ├── Dockerfile
+# ├── .dockerignore
+# ├── package.json
+# ├── public/
+# │   └── index.html
+# └── src/
+#     ├── App.js
+#     └── index.js
+# ===========================
+
+
+
+# ---------- .dockerignore ----------
+node_modules
+build
+.git
+.gitignore
+Dockerfile
+.dockerignore
+README.md
+
+
+
+# ---------- Dockerfile ----------
+# ---- Stage 1: Build React App ----
+FROM node:18-alpine AS build
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+RUN npm run build
+
+# ---- Stage 2: Serve with Nginx ----
+FROM nginx:alpine
+COPY --from=build /app/build /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+
+
+
+# ---------- package.json ----------
+{
+  "name": "react-docker-demo",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-scripts": "5.0.1"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  }
+}
+
+
+
+# ---------- public/index.html ----------
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>React Docker Demo</title>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+
+
+
+# ---------- src/App.js ----------
+import React from 'react';
+
+function App() {
+  return (
+    <div style={{ textAlign: 'center', marginTop: '50px' }}>
+      <h1>Hello from Dockerized React App 🚀</h1>
+      <p>This React app is running inside a Docker container using Nginx.</p>
+    </div>
+  );
+}
+
+export default App;
+
+
+
+# ---------- src/index.js ----------
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
+
+
+# ---------- Commands to Build & Run ----------
+# 1️⃣ Build Docker Image
+docker build -t react-docker-demo .
+
+# 2️⃣ Run the Container
+docker run -d -p 80:80 react-docker-demo
+
+# 3️⃣ Open in browser
+# http://localhost
